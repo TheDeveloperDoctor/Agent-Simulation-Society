@@ -9,7 +9,7 @@ allocative efficiency (% of gains-from-trade realised).
 from __future__ import annotations
 
 import random
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from ...config import AgentSpec
 from ...schemas.enums import Scenario as ScenarioName
@@ -25,7 +25,9 @@ class MarketScenario(BaseScenario):
 
     name: ClassVar[ScenarioName] = ScenarioName.MARKET
 
-    def initial_state(self, agents: list[AgentSpec], seed: int, params: dict) -> WorldState:
+    def initial_state(
+        self, agents: list[AgentSpec], seed: int, params: dict[str, Any]
+    ) -> WorldState:
         cfg = {**_DEFAULTS, **params}
         valuations = _spread(len(agents), cfg["value_low"], cfg["value_high"])
         states: dict[str, AgentState] = {}
@@ -108,8 +110,8 @@ class MarketScenario(BaseScenario):
         s.currency += price
         b.inventory["grain"] = b.inventory.get("grain", 0.0) + 1.0
         s.inventory["grain"] = s.inventory.get("grain", 0.0) - 1.0
-        outcomes[buyer].reward_signal += b.valuation - price
-        outcomes[seller].reward_signal += price - s.valuation
+        outcomes[buyer].reward_signal += _valuation(b) - price
+        outcomes[seller].reward_signal += price - _valuation(s)
         outcomes[buyer].events.append(f"Bought 1 grain @ {price} from {seller}.")
         outcomes[seller].events.append(f"Sold 1 grain @ {price} to {buyer}.")
         return True
@@ -118,7 +120,9 @@ class MarketScenario(BaseScenario):
         return state.terminated, state.winner
 
 
-def _collect_orders(turns: dict[str, AgentTurn]) -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
+def _collect_orders(
+    turns: dict[str, AgentTurn],
+) -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
     bids: list[tuple[str, float]] = []
     asks: list[tuple[str, float]] = []
     for aid, turn in turns.items():
@@ -129,6 +133,11 @@ def _collect_orders(turns: dict[str, AgentTurn]) -> tuple[list[tuple[str, float]
             elif action.type == "ask" and price is not None:
                 asks.append((aid, float(price)))
     return bids, asks
+
+
+def _valuation(agent: AgentState) -> float:
+    """A market agent always has a valuation; fall back to 0.0 only to satisfy typing."""
+    return agent.valuation if agent.valuation is not None else 0.0
 
 
 def _spread(count: int, low: float, high: float) -> list[float]:

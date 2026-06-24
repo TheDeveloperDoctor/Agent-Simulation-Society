@@ -97,8 +97,10 @@ class EpisodicMemory:
         """Drop the lowest salience x recency entry and rebuild the vector index."""
         weakest = min(
             self._entries,
-            key=lambda key: self._entries[key].record.salience
-            * _recency(current_tick, self._entries[key].record.tick),
+            key=lambda key: (
+                self._entries[key].record.salience
+                * _recency(current_tick, self._entries[key].record.tick)
+            ),
         )
         del self._entries[weakest]
         self._rebuild_index()
@@ -112,4 +114,4 @@ class EpisodicMemory:
 def _recency(current_tick: int, record_tick: int) -> float:
     """Exponential recency decay with a configurable half-life."""
     age = max(0, current_tick - record_tick)
-    return 0.5 ** (age / RECENCY_HALF_LIFE_TICKS)
+    return float(0.5 ** (age / RECENCY_HALF_LIFE_TICKS))

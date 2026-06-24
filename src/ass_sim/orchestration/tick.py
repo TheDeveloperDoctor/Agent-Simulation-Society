@@ -9,10 +9,12 @@ citizens, memory store, router, and referee from a validated config.
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
+from typing import Any
 
-from weaveflow import DataType, Pipeline, from_callable
+from weaveflow import BaseAgent, DataType, Pipeline, from_callable
 
 from ..agents.citizen import make_citizen
 from ..config import ExperimentConfig
@@ -54,7 +56,9 @@ def build_tick(config: ExperimentConfig, *, backend_override: str | None = None)
         spec.id: make_citizen(
             agent_id=spec.id,
             scenario=str(config.scenario),
-            brain=resolve_llm(spec.llm, scenario=config.scenario, backend_override=backend_override),
+            brain=resolve_llm(
+                spec.llm, scenario=config.scenario, backend_override=backend_override
+            ),
             memory_store=memory_store,
             reflect=config.memory.enable_reflection,
         )
@@ -83,14 +87,14 @@ def _compile_pipeline(deps: TickDeps) -> Pipeline:
     bridges = [perceive_b, decide_b]
     for name, fn in _SYNC_PHASES[1:]:
         bridges.append(_bridge(name, partial(fn, deps)))
-    return Pipeline(bridges, name="tick", tags=["orchestration"])
+    return Pipeline(bridges, name="tick", tags=("orchestration",))
 
 
-def _bridge(name: str, fn):
+def _bridge(name: str, fn: Callable[[dict[str, Any]], Any]) -> BaseAgent:
     return from_callable(
         fn,
         name=name,
         input=DataType.STRUCTURED_JSON,
         output=DataType.STRUCTURED_JSON,
-        tags=["phase"],
+        tags=("phase",),
     )

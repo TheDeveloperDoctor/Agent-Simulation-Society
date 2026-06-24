@@ -46,7 +46,7 @@ def make_citizen(
         try:
             perception = _select_perception(ctx.input.value, agent_id)
             return await _act(ctx, perception, brain, memory, reflect)
-        except Exception:  # noqa: BLE001 - never let one agent stall the tick
+        except Exception:
             ctx.logger.error("citizen failed; emitting no-op", agent=agent_id)
             return _noop_turn(agent_id)
 
@@ -116,14 +116,20 @@ async def _deliberate_llm(
     prompt = deliberate_prompt(perception, memories)
     text = await ctx.complete(prompt, system=system)
     try:
-        return parse_turn(text, agent_id=perception.agent_id, legal_actions=perception.legal_actions)
-    except Exception:  # noqa: BLE001 - one strict-JSON retry, then no-op handled upstream
+        return parse_turn(
+            text, agent_id=perception.agent_id, legal_actions=perception.legal_actions
+        )
+    except Exception:
         retry = await ctx.complete(prompt + "\n\nReturn STRICT JSON only.", system=system)
-        return parse_turn(retry, agent_id=perception.agent_id, legal_actions=perception.legal_actions)
+        return parse_turn(
+            retry, agent_id=perception.agent_id, legal_actions=perception.legal_actions
+        )
 
 
 def _noop_turn(agent_id: str) -> dict[str, Any]:
-    return AgentTurn(agent_id=agent_id, actions=[], messages=[], private_note="(no-op)").model_dump()
+    return AgentTurn(
+        agent_id=agent_id, actions=[], messages=[], private_note="(no-op)"
+    ).model_dump()
 
 
 def _citizen_guardrails(agent_id: str) -> Guardrails:

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import random
 from abc import ABC, abstractmethod
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from ...config import AgentSpec
 from ...schemas.enums import Scenario as ScenarioName
@@ -23,7 +23,9 @@ class BaseScenario(ABC):
     name: ClassVar[ScenarioName]
 
     @abstractmethod
-    def initial_state(self, agents: list[AgentSpec], seed: int, params: dict) -> WorldState:
+    def initial_state(
+        self, agents: list[AgentSpec], seed: int, params: dict[str, Any]
+    ) -> WorldState:
         """Build the authoritative starting world (assigns hidden roles, endowments)."""
 
     @abstractmethod

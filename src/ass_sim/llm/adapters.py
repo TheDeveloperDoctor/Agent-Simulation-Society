@@ -54,7 +54,9 @@ class ScriptedAdapter(OfflineAdapter):
         return self._response
 
 
-def resolve_llm(spec: str, *, scenario: Scenario, backend_override: str | None = None) -> LLMAdapter:
+def resolve_llm(
+    spec: str, *, scenario: Scenario, backend_override: str | None = None
+) -> LLMAdapter:
     """Resolve an agent's ``llm`` spec into a ready adapter.
 
     ``backend_override`` (e.g. ``"policy"``) forces every agent onto one backend for

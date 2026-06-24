@@ -70,4 +70,6 @@ def _coalitions(result: SimulationResult) -> list[list[str]]:
         for edge in tick.edges:
             if edge["channel"] == "secret" and edge["to_id"] != BROADCAST:
                 secret.add_edge(edge["from_id"], edge["to_id"])
-    return [sorted(component) for component in nx.connected_components(secret) if len(component) > 1]
+    return [
+        sorted(component) for component in nx.connected_components(secret) if len(component) > 1
+    ]

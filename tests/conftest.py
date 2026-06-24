@@ -8,7 +8,6 @@ import pytest
 
 from ass_sim.schemas.enums import Scenario
 from ass_sim.world import Referee, get_scenario
-
 from tests.helpers import specs
 
 

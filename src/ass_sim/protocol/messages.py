@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from weaveflow import DataType, register_transform
+from weaveflow import DataType, LLMAdapter, Payload, register_transform
 
 from ..constants import MAX_MESSAGE_CHARS
 from ..schemas.enums import Channel
@@ -36,8 +36,13 @@ def normalize_payload(payload: Any) -> dict[str, Any]:
     return {"text": str(payload)}
 
 
-# Register the normalisation as a weaveflow transform (TEXT payload -> STRUCTURED_JSON).
-register_transform(DataType.TEXT, DataType.STRUCTURED_JSON, normalize_payload)
+async def _text_to_json_transform(payload: Payload, brain: LLMAdapter | None = None) -> Payload:
+    """weaveflow auto-transform: adapt a bare-text payload to the canonical JSON form."""
+    return Payload.json(normalize_payload(payload.value))
+
+
+# Register so heterogeneous agents emitting TEXT still interoperate over the JSON wire.
+register_transform(DataType.TEXT, DataType.STRUCTURED_JSON, _text_to_json_transform)
 
 
 def parse_message(raw: dict[str, Any]) -> Message:

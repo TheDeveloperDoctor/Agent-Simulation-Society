@@ -17,7 +17,7 @@ from weaveflow import BaseAgent, DataType, Parallel
 
 from ..agents.observer import summarize_tick
 from ..memory.registry import MemoryStore
-from ..protocol.router import MessageRouter
+from ..protocol.router import GraphEdge, MessageRouter
 from ..schemas.enums import MemoryKind
 from ..schemas.models import AgentTurn, Message, Outcome, WorldState
 from ..world.referee import Referee
@@ -45,7 +45,9 @@ def perceive(deps: TickDeps, ctx: TickContext) -> TickContext:
     state = WorldState.model_validate(ctx["state"])
     inboxes = ctx.get("inboxes", {})
     perceptions = {
-        agent_id: deps.scenario.perceive(state, agent_id, _inbox(inboxes, agent_id)).model_dump(mode="json")
+        agent_id: deps.scenario.perceive(state, agent_id, _inbox(inboxes, agent_id)).model_dump(
+            mode="json"
+        )
         for agent_id in sorted(deps.scenario.acting_ids(state))
     }
     return {**ctx, "perceptions": perceptions, "inboxes": {}}
@@ -72,7 +74,9 @@ def route(deps: TickDeps, ctx: TickContext) -> TickContext:
     state = WorldState.model_validate(ctx["state"])
     turns = _load_turns(ctx)
     report = deps.router.route(turns, deps.scenario.alive_ids(state), state.tick)
-    inboxes = {aid: [m.model_dump(mode="json") for m in msgs] for aid, msgs in report.inboxes.items()}
+    inboxes = {
+        aid: [m.model_dump(mode="json") for m in msgs] for aid, msgs in report.inboxes.items()
+    }
     edges = [vars(edge) for edge in report.edges]
     return {**ctx, "inboxes": inboxes, "edges": edges, "dropped": report.dropped}
 
@@ -106,7 +110,9 @@ def remember(deps: TickDeps, ctx: TickContext) -> TickContext:
         outcome = Outcome.model_validate(raw)
         text = _episode_text(outcome)
         if text:
-            memory.ltm.add(text, tick=outcome.tick, kind=MemoryKind.EPISODE, salience=_salience(outcome))
+            memory.ltm.add(
+                text, tick=outcome.tick, kind=MemoryKind.EPISODE, salience=_salience(outcome)
+            )
     return ctx
 
 
@@ -146,7 +152,5 @@ def _salience(outcome: Outcome) -> float:
     return max(0.0, min(1.0, 0.5 + outcome.reward_signal / _REWARD_SALIENCE_SCALE))
 
 
-def _edge(raw: dict[str, Any]):
-    from ..protocol.router import GraphEdge
-
+def _edge(raw: dict[str, Any]) -> GraphEdge:
     return GraphEdge(**raw)

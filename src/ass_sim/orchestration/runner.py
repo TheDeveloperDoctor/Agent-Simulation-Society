@@ -70,7 +70,11 @@ async def run_simulation(
         if completed["state"]["terminated"]:
             ctx = completed
             break
-        ctx = {"state": completed["state"], "inboxes": completed["inboxes"], "tick_index": index + 1}
+        ctx = {
+            "state": completed["state"],
+            "inboxes": completed["inboxes"],
+            "tick_index": index + 1,
+        }
     return _result(config, run_id, ctx["state"], records, graph)
 
 

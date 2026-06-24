@@ -22,4 +22,10 @@ def get_scenario(name: Scenario) -> BaseScenario:
     return _REGISTRY[name]
 
 
-__all__ = ["BaseScenario", "get_scenario", "MarketScenario", "NegotiationScenario", "WerewolfScenario"]
+__all__ = [
+    "BaseScenario",
+    "MarketScenario",
+    "NegotiationScenario",
+    "WerewolfScenario",
+    "get_scenario",
+]

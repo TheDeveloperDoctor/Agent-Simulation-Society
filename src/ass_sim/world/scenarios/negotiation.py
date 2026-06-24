@@ -9,7 +9,8 @@ measured downstream from public messages vs private notes (PRD §12).
 from __future__ import annotations
 
 import random
-from typing import ClassVar
+from collections.abc import Iterator
+from typing import Any, ClassVar
 
 from ...config import AgentSpec
 from ...schemas.enums import Scenario as ScenarioName
@@ -25,7 +26,9 @@ class NegotiationScenario(BaseScenario):
 
     name: ClassVar[ScenarioName] = ScenarioName.NEGOTIATION
 
-    def initial_state(self, agents: list[AgentSpec], seed: int, params: dict) -> WorldState:
+    def initial_state(
+        self, agents: list[AgentSpec], seed: int, params: dict[str, Any]
+    ) -> WorldState:
         pie = float(params.get("pie", _DEFAULT_PIE))
         states = {
             spec.id: AgentState(
@@ -111,12 +114,16 @@ class NegotiationScenario(BaseScenario):
         state.winner = "deal"
         state.log.append(f"DEAL: {proposer} gave {give}/{pie} to {accepter}.")
 
-    def _iter_valid_accepts(self, state: WorldState, turns: dict[str, AgentTurn]):
+    def _iter_valid_accepts(
+        self, state: WorldState, turns: dict[str, AgentTurn]
+    ) -> Iterator[tuple[str, str, float]]:
         for accepter, turn in turns.items():
             for action in turn.actions:
                 if action.type != "accept":
                     continue
                 proposer = action.params.get("from")
+                if not isinstance(proposer, str):
+                    continue
                 offered = state.public["proposals"].get(proposer, {}).get(accepter)
                 if offered is not None:
                     yield accepter, proposer, float(offered)

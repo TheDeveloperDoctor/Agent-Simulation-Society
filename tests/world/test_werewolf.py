@@ -5,9 +5,9 @@ from __future__ import annotations
 import random
 
 from ass_sim.config import AgentSpec
+from ass_sim.schemas.enums import Scenario
 from ass_sim.schemas.models import Action, AgentTurn
 from ass_sim.world import Referee, get_scenario
-from ass_sim.schemas.enums import Scenario
 
 
 def _scenario(seed: int = 7, n: int = 7):
@@ -18,7 +18,7 @@ def _scenario(seed: int = 7, n: int = 7):
 
 
 def test_roles_and_information_walls():
-    scenario, _, state = _scenario()
+    _scenario_obj, _, state = _scenario()
     wolves = [aid for aid, a in state.agents.items() if a.role == "werewolf"]
     assert len(wolves) == 2
     # Each wolf knows its fellow; villagers know no wolves.

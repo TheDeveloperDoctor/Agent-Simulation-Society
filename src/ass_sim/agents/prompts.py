@@ -9,7 +9,7 @@ from __future__ import annotations
 from ..schemas.models import MemoryRecord, Perception
 
 _TURN_SHAPE = (
-    'Respond ONLY with JSON of the form: '
+    "Respond ONLY with JSON of the form: "
     '{"actions": [{"type": "<one of legal_actions>", "target": "<agent id or null>", '
     '"params": {}}], "messages": [{"to_id": "<agent id or broadcast>", '
     '"channel": "public|secret", "intent": "propose|accept|reject|accuse|defend|trade|'
@@ -38,8 +38,12 @@ def reflection_prompt(perception: Perception, memories: list[MemoryRecord]) -> s
 def deliberate_prompt(perception: Perception, memories: list[MemoryRecord]) -> str:
     memory_text = "\n".join(f"- {record.text}" for record in memories) or "(none)"
     inbox = [
-        {"from": message.from_id, "channel": str(message.channel), "intent": str(message.intent),
-         "text": message.payload.get("text", "")}
+        {
+            "from": message.from_id,
+            "channel": str(message.channel),
+            "intent": str(message.intent),
+            "text": message.payload.get("text", ""),
+        }
         for message in perception.inbox
     ]
     return (

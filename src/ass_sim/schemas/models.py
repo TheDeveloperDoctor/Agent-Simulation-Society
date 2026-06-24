@@ -93,6 +93,9 @@ class AgentState(BaseModel):
     status: Status = Status.ALIVE
     currency: float = 0.0
     inventory: dict[str, float] = Field(default_factory=dict)
+    # Scenario-specific, private fields (None when the scenario does not use them).
+    valuation: float | None = None  # market: per-unit private value of the good
+    fellow_werewolves: list[str] = Field(default_factory=list)  # werewolf: known allies
 
 
 class WorldState(BaseModel):

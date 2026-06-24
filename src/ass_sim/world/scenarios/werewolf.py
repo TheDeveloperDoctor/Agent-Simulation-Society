@@ -9,10 +9,11 @@ reveals only its own role and (for wolves) its fellow wolves (PRD §11).
 from __future__ import annotations
 
 import random
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from ...config import AgentSpec
-from ...schemas.enums import Scenario as ScenarioName, Status
+from ...schemas.enums import Scenario as ScenarioName
+from ...schemas.enums import Status
 from ...schemas.models import AgentState, AgentTurn, Message, Outcome, Perception, WorldState
 from .base import BaseScenario
 
@@ -26,7 +27,9 @@ class WerewolfScenario(BaseScenario):
 
     name: ClassVar[ScenarioName] = ScenarioName.WEREWOLF
 
-    def initial_state(self, agents: list[AgentSpec], seed: int, params: dict) -> WorldState:
+    def initial_state(
+        self, agents: list[AgentSpec], seed: int, params: dict[str, Any]
+    ) -> WorldState:
         num_wolves = int(params.get("num_werewolves", _DEFAULT_WOLVES))
         ids = [spec.id for spec in agents]
         wolves = set(random.Random(seed).sample(ids, k=min(num_wolves, len(ids) - 1)))
@@ -89,7 +92,9 @@ class WerewolfScenario(BaseScenario):
         self._finalize(nxt, outcomes)
         return nxt, outcomes
 
-    def _eliminate(self, state: WorldState, victim: str | None, outcomes: dict[str, Outcome]) -> None:
+    def _eliminate(
+        self, state: WorldState, victim: str | None, outcomes: dict[str, Outcome]
+    ) -> None:
         if victim is None or state.agents[victim].status != Status.ALIVE:
             return
         state.agents[victim].status = Status.DEAD

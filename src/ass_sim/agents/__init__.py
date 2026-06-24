@@ -6,4 +6,4 @@ from .citizen import make_citizen
 from .observer import summarize_tick
 from .parsing import parse_turn
 
-__all__ = ["make_citizen", "summarize_tick", "parse_turn"]
+__all__ = ["make_citizen", "parse_turn", "summarize_tick"]

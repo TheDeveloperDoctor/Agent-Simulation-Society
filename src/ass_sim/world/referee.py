@@ -8,8 +8,8 @@ signal) and authoritatively declares phase transitions and winners.
 
 from __future__ import annotations
 
+from ..schemas.models import Action, AgentTurn, WorldState
 from .scenarios.base import BaseScenario
-from ..schemas.models import AgentTurn, WorldState
 
 
 class Referee:
@@ -34,9 +34,11 @@ class Referee:
             legal_turns[agent_id] = turn.model_copy(update={"actions": kept})
         return legal_turns, attempts
 
-    def _screen_actions(self, state: WorldState, agent_id: str, turn: AgentTurn):
+    def _screen_actions(
+        self, state: WorldState, agent_id: str, turn: AgentTurn
+    ) -> tuple[list[Action], list[str]]:
         legal = set(self._scenario.legal_actions(state, agent_id))
-        kept = []
+        kept: list[Action] = []
         rejected: list[str] = []
         for action in turn.actions:
             if action.type in legal:

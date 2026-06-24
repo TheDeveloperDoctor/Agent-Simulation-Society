@@ -35,7 +35,9 @@ class AgentMemory:
 class MemoryStore:
     """Owns and isolates every agent's memory."""
 
-    def __init__(self, config: MemoryConfig | None = None, *, embedder: Embedder | None = None) -> None:
+    def __init__(
+        self, config: MemoryConfig | None = None, *, embedder: Embedder | None = None
+    ) -> None:
         self.config = config or MemoryConfig()
         self._embedder = embedder or HashingEmbedder()
         self._by_agent: dict[str, AgentMemory] = {}

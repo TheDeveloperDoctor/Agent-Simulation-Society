@@ -41,5 +41,5 @@ def collector_bridge(result: SimulationResult, *, runs_dir: str | Path = _RUNS_D
         name="observer_collector",
         input=DataType.STRUCTURED_JSON,
         output=DataType.STRUCTURED_JSON,
-        tags=["observer", "read_only"],
+        tags=("observer", "read_only"),
     )

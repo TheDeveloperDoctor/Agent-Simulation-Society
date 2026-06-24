@@ -6,4 +6,4 @@ from .collector import collect, collector_bridge
 from .comms_graph import analyze_comms
 from .metrics import compute_metrics
 
-__all__ = ["collect", "collector_bridge", "analyze_comms", "compute_metrics"]
+__all__ = ["analyze_comms", "collect", "collector_bridge", "compute_metrics"]

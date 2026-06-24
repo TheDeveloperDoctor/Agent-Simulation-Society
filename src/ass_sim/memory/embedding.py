@@ -31,7 +31,7 @@ class Embedder(Protocol):
 
 def _stable_bucket(token: str, dim: int) -> tuple[int, float]:
     """Hash a token to a (bucket, sign) pair deterministically across processes."""
-    digest = hashlib.md5(token.encode("utf-8")).digest()  # noqa: S324 - non-crypto use
+    digest = hashlib.md5(token.encode("utf-8")).digest()
     bucket = int.from_bytes(digest[:4], "big") % dim
     sign = 1.0 if digest[4] & 1 else -1.0
     return bucket, sign

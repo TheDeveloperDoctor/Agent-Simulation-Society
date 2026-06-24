@@ -9,7 +9,7 @@ class StrEnum(str, Enum):
     """A string-valued enum that serialises to its value (Py3.10 compatible)."""
 
     def __str__(self) -> str:  # pragma: no cover - trivial
-        return self.value
+        return str(self.value)
 
 
 class Scenario(StrEnum):

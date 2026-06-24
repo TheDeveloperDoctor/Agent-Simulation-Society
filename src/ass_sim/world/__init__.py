@@ -6,4 +6,4 @@ from .engine import step
 from .referee import Referee
 from .scenarios import get_scenario
 
-__all__ = ["step", "Referee", "get_scenario"]
+__all__ = ["Referee", "get_scenario", "step"]

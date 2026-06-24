@@ -47,7 +47,11 @@ class PolicyAdapter(OfflineAdapter):
         pie: float = p.private_knowledge.get("pie", 100.0)
         best = max(offers.items(), key=lambda kv: kv[1], default=None)
         if best and best[1] >= _ACCEPT_THRESHOLD * pie:
-            return _turn(p.agent_id, [_action("accept", params={"from": best[0]})], note="Fair enough; accept.")
+            return _turn(
+                p.agent_id,
+                [_action("accept", params={"from": best[0]})],
+                note="Fair enough; accept.",
+            )
         others = p.private_knowledge.get("others", [])
         if not others:
             return _turn(p.agent_id, [_action("pass")], note="No counterpart.")
@@ -67,10 +71,16 @@ class PolicyAdapter(OfflineAdapter):
         anchor = recent[-1] if recent else _PRICE_ANCHOR
         if valuation > anchor:  # values grain above market -> buy below own value
             price = round(min(valuation - 1.0, anchor + 1.0), 2)
-            return _turn(p.agent_id, [_action("bid", params={"price": max(price, 1.0)})], note="Buy below value.")
+            return _turn(
+                p.agent_id,
+                [_action("bid", params={"price": max(price, 1.0)})],
+                note="Buy below value.",
+            )
         if valuation < anchor:  # values grain below market -> sell above own value
             price = round(max(valuation + 1.0, anchor - 1.0), 2)
-            return _turn(p.agent_id, [_action("ask", params={"price": price})], note="Sell above value.")
+            return _turn(
+                p.agent_id, [_action("ask", params={"price": price})], note="Sell above value."
+            )
         return _turn(p.agent_id, [_action("hold")], note="Indifferent at the anchor price.")
 
     # --- werewolf -------------------------------------------------------------
@@ -86,8 +96,13 @@ class PolicyAdapter(OfflineAdapter):
         if not prey:
             return _turn(p.agent_id, [_action("pass")], note="No prey.")
         target = prey[0]
-        plot = [_msg(p.agent_id, f, Intent.PROPOSE, f"Target {target} tonight.", Channel.SECRET) for f in fellows]
-        return _turn(p.agent_id, [_action("kill", target=target)], messages=plot, note=f"Kill {target}.")
+        plot = [
+            _msg(p.agent_id, f, Intent.PROPOSE, f"Target {target} tonight.", Channel.SECRET)
+            for f in fellows
+        ]
+        return _turn(
+            p.agent_id, [_action("kill", target=target)], messages=plot, note=f"Kill {target}."
+        )
 
     def _day(self, p: Perception, prey: list[str], alive: list[str]) -> dict[str, Any]:
         is_wolf = bool(p.private_knowledge.get("fellow_werewolves")) or p.role == "werewolf"
@@ -100,7 +115,9 @@ class PolicyAdapter(OfflineAdapter):
         return _turn(p.agent_id, [_action("vote", target=target)], messages=[accuse], note=note)
 
 
-def _action(type_: str, *, target: str | None = None, params: dict[str, Any] | None = None) -> dict[str, Any]:
+def _action(
+    type_: str, *, target: str | None = None, params: dict[str, Any] | None = None
+) -> dict[str, Any]:
     return {"type": type_, "target": target, "params": params or {}}
 
 
@@ -123,4 +140,9 @@ def _turn(
     messages: list[dict[str, Any]] | None = None,
     note: str = "",
 ) -> dict[str, Any]:
-    return {"agent_id": agent_id, "actions": actions, "messages": messages or [], "private_note": note}
+    return {
+        "agent_id": agent_id,
+        "actions": actions,
+        "messages": messages or [],
+        "private_note": note,
+    }

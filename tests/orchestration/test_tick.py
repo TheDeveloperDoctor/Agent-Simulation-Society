@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
+from tests.helpers import policy_config
 
 from ass_sim.eval import analyze_comms, compute_metrics
 from ass_sim.orchestration import run_simulation
 from ass_sim.schemas.enums import Scenario
-
-from tests.helpers import policy_config
-
 
 
 async def _run(scenario: Scenario, ids, max_ticks, params=None):

@@ -46,5 +46,9 @@ def test_edges_record_channel_and_intent():
     report = MessageRouter().route(_turn_with(msg), _ALIVE, tick=4)
     edge = report.edges[0]
     assert (edge.from_id, edge.to_id, edge.channel, edge.intent, edge.tick) == (
-        "a1", "a2", "secret", "threat", 4,
+        "a1",
+        "a2",
+        "secret",
+        "threat",
+        4,
     )

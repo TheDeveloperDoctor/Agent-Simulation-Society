@@ -48,9 +48,7 @@ class MessageRouter:
         # The wire format is stable: assert the Message port hands off to itself.
         self._protocol.check(MESSAGE_PORT, MESSAGE_PORT)
 
-    def route(
-        self, turns: dict[str, AgentTurn], alive_ids: set[str], tick: int
-    ) -> DeliveryReport:
+    def route(self, turns: dict[str, AgentTurn], alive_ids: set[str], tick: int) -> DeliveryReport:
         """Deliver every message from this tick's turns into next-tick inboxes."""
         report = DeliveryReport(inboxes={agent_id: [] for agent_id in alive_ids})
         for turn in turns.values():

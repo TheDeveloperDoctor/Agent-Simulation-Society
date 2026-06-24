@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
+from tests.helpers import policy_config
 
 from ass_sim.eval import analyze_comms, compute_metrics
 from ass_sim.observability import estimate_cost, within_budget
 from ass_sim.orchestration import run_simulation
 from ass_sim.schemas.enums import Scenario
 
-from tests.helpers import policy_config
-
-
 
 async def _werewolf():
-    config = policy_config(Scenario.WEREWOLF, [f"w{i}" for i in range(7)], 40, {"num_werewolves": 2})
+    config = policy_config(
+        Scenario.WEREWOLF, [f"w{i}" for i in range(7)], 40, {"num_werewolves": 2}
+    )
     return await run_simulation(config, backend_override="policy")
 
 
@@ -44,9 +44,13 @@ def test_policy_backend_costs_nothing():
 
 def test_opus_estimate_is_positive_and_budget_aborts():
     config = policy_config(Scenario.MARKET, [f"m{i}" for i in range(10)], 30)
-    config = config.model_copy(update={"agents": [
-        a.model_copy(update={"llm": "anthropic:claude-opus-4-8"}) for a in config.agents
-    ]})
+    config = config.model_copy(
+        update={
+            "agents": [
+                a.model_copy(update={"llm": "anthropic:claude-opus-4-8"}) for a in config.agents
+            ]
+        }
+    )
     estimate = estimate_cost(config)
     assert estimate.usd > 0.0
     assert not within_budget(estimate, budget_usd=0.0)

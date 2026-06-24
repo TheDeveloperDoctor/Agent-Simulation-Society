@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import sys
 from typing import Any
+
+from weaveflow import Logger
 
 from .config import ExperimentConfig, load_config
 from .eval.collector import collect
@@ -22,6 +25,7 @@ from .orchestration.runner import SimulationResult, run_simulation
 def main(argv: list[str] | None = None) -> int:
     """Parse args and dispatch a subcommand. Returns a process exit code."""
     args = _parser().parse_args(argv)
+    _configure_logging(getattr(args, "verbose", False))
     if args.command == "run":
         return _run(args)
     if args.command == "estimate":
@@ -30,8 +34,19 @@ def main(argv: list[str] | None = None) -> int:
     return 1
 
 
+def _configure_logging(verbose: bool) -> None:
+    """Suppress debug/info hop logs by default; --verbose (or NODE_ENV) restores them."""
+    env = (
+        "development"
+        if verbose or os.getenv("NODE_ENV", "").lower() == "development"
+        else "production"
+    )
+    Logger.instance().configure(env=env)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ass-sim", description="Agent Simulation Society")
+    parser.add_argument("--verbose", action="store_true", help="emit debug/info phase logs")
     sub = parser.add_subparsers(dest="command")
     run = sub.add_parser("run", help="run a simulation from a config")
     run.add_argument("config")
@@ -59,8 +74,10 @@ def _load(args: argparse.Namespace) -> ExperimentConfig:
 def _estimate(args: argparse.Namespace) -> int:
     config = _load(args)
     estimate = estimate_cost(config, backend_override=args.backend)
-    print(f"Estimate for '{config.name}' ({config.scenario}, N={len(config.agents)}, "
-          f"ticks={config.max_ticks}):")
+    print(
+        f"Estimate for '{config.name}' ({config.scenario}, N={len(config.agents)}, "
+        f"ticks={config.max_ticks}):"
+    )
     print(f"  input≈{estimate.input_tokens:,} tok, output≈{estimate.output_tokens:,} tok")
     print(f"  est. cost: ${estimate.usd:.4f}")
     for backend, usd in estimate.by_backend.items():
@@ -72,11 +89,12 @@ def _run(args: argparse.Namespace) -> int:
     config = _load(args)
     estimate = estimate_cost(config, backend_override=args.backend)
     if not within_budget(estimate, args.budget):
-        print(f"ABORT: estimated ${estimate.usd:.4f} exceeds budget ${args.budget:.4f}", file=sys.stderr)
+        print(
+            f"ABORT: estimated ${estimate.usd:.4f} exceeds budget ${args.budget:.4f}",
+            file=sys.stderr,
+        )
         return 2
-    result = asyncio.run(
-        run_simulation(config, backend_override=args.backend, run_id=args.run_id)
-    )
+    result = asyncio.run(run_simulation(config, backend_override=args.backend, run_id=args.run_id))
     report = collect(result)
     write_trace(result)
     _print_summary(result, report["metrics"], report["dir"])
@@ -86,8 +104,11 @@ def _run(args: argparse.Namespace) -> int:
 def _print_summary(result: SimulationResult, metrics: dict[str, Any], out_dir: str) -> None:
     print(f"\n=== {result.run_id} ({result.scenario}) ===")
     print(f"  ticks: {metrics['ticks']}  winner: {metrics['winner']}")
-    print(f"  cooperation_rate: {metrics['cooperation_rate']}  deception_rate: {metrics['deception_rate']}")
-    print(f"  messages: {metrics['messages']}  illegal_attempts: {metrics['illegal_attempts_total']}")
+    coop, decep = metrics["cooperation_rate"], metrics["deception_rate"]
+    print(f"  cooperation_rate: {coop}  deception_rate: {decep}")
+    print(
+        f"  messages: {metrics['messages']}  illegal_attempts: {metrics['illegal_attempts_total']}"
+    )
     if metrics.get("market"):
         print(f"  market: {metrics['market']}")
     print(f"  artifacts: {out_dir}/  (metrics.json, comms.json, trace.jsonl)")
