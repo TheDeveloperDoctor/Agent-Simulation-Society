@@ -11,13 +11,14 @@ import argparse
 import asyncio
 import os
 import sys
+from pathlib import Path
 from typing import Any
 
 from weaveflow import Logger
 
 from .config import ExperimentConfig, load_config
 from .eval.collector import collect
-from .llm.adapters import required_env_var
+from .llm.adapters import POLICY_BACKEND, required_env_var
 from .observability.cost import estimate_cost, within_budget
 from .observability.tracing import write_trace
 from .orchestration.runner import SimulationResult, run_simulation
@@ -25,6 +26,7 @@ from .orchestration.runner import SimulationResult, run_simulation
 
 def main(argv: list[str] | None = None) -> int:
     """Parse args and dispatch a subcommand. Returns a process exit code."""
+    _load_dotenv()
     args = _parser().parse_args(argv)
     _configure_logging(getattr(args, "verbose", False))
     if args.command == "run":
@@ -33,6 +35,19 @@ def main(argv: list[str] | None = None) -> int:
         return _estimate(args)
     _parser().print_help()
     return 1
+
+
+def _load_dotenv(path: str = ".env") -> None:
+    """Load ``KEY=VALUE`` pairs from a local .env into the environment (no override)."""
+    file = Path(path)
+    if not file.exists():
+        return
+    for raw in file.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
 def _configure_logging(verbose: bool) -> None:
@@ -86,25 +101,27 @@ def _estimate(args: argparse.Namespace) -> int:
     return 0
 
 
-def _warn_missing_keys(config: ExperimentConfig, backend_override: str | None) -> None:
-    """Warn (not abort) if a selected LLM backend needs an API key that is unset."""
+def _missing_keys(config: ExperimentConfig, backend_override: str | None) -> set[str]:
+    """Return the unset API-key env vars required by the selected backend(s)."""
     backends = {backend_override} if backend_override else {spec.llm for spec in config.agents}
-    missing = {
+    return {
         var
         for backend in backends
         if backend and (var := required_env_var(backend)) and not os.getenv(var)
     }
-    for var in sorted(missing):
-        print(
-            f"WARNING: {var} is not set; agents on that backend will degrade to no-op turns. "
-            "Set the key or use --backend policy for an offline run.",
-            file=sys.stderr,
-        )
 
 
 def _run(args: argparse.Namespace) -> int:
     config = _load(args)
-    _warn_missing_keys(config, args.backend)
+    missing = _missing_keys(config, args.backend)
+    if missing:
+        joined = ", ".join(sorted(missing))
+        print(
+            f"ABORT: missing API key(s): {joined}. Set them (e.g. in a local .env) or run "
+            f"offline with --backend {POLICY_BACKEND} (or `make dry-run`).",
+            file=sys.stderr,
+        )
+        return 2
     estimate = estimate_cost(config, backend_override=args.backend)
     if not within_budget(estimate, args.budget):
         print(

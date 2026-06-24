@@ -46,8 +46,8 @@ def make_citizen(
         try:
             perception = _select_perception(ctx.input.value, agent_id)
             return await _act(ctx, perception, brain, memory, reflect)
-        except Exception:
-            ctx.logger.error("citizen failed; emitting no-op", agent=agent_id)
+        except Exception as exc:  # never let one agent's failure stall the whole tick
+            ctx.logger.error("citizen failed; emitting no-op", agent=agent_id, error=str(exc))
             return _noop_turn(agent_id)
 
     return citizen
