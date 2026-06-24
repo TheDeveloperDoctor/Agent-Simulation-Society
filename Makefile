@@ -38,13 +38,13 @@ sweep: ## Run a config across seeds: make sweep CONFIG=... SEEDS="1 2 3"
 
 .PHONY: lint
 lint: ## ruff lint + format check
-	$(RUN) ruff check src tests
-	$(RUN) ruff format --check src tests
+	$(RUN) ruff check src tests weave_app.py
+	$(RUN) ruff format --check src tests weave_app.py
 
 .PHONY: fmt
 fmt: ## Auto-format with ruff
-	$(RUN) ruff format src tests
-	$(RUN) ruff check --fix src tests
+	$(RUN) ruff format src tests weave_app.py
+	$(RUN) ruff check --fix src tests weave_app.py
 
 .PHONY: type
 type: ## mypy strict type-check
@@ -62,12 +62,12 @@ no-langchain: ## Fail if any langchain/langgraph import exists (PRD §5)
 	$(RUN) python ci/no_langchain_check.py
 
 .PHONY: validate
-validate: ## weaveflow validate the agents module
-	$(RUN) weaveflow validate ass_sim.orchestration.tick || true
+validate: ## weaveflow validate the compiled tick graph
+	$(RUN) weaveflow validate weave_app.py
 
 .PHONY: package
-package: ## Build a reproducible .weave.zip experiment bundle
-	$(RUN) weaveflow package ass_sim.orchestration.tick -o ass-sim.weave.zip || true
+package: ## Build a reproducible weave bundle from the tick graph
+	$(RUN) weaveflow package weave_app.py -o ass-sim.weaveflow.zip
 
 .PHONY: clean
 clean: ## Remove caches and build artifacts

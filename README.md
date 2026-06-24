@@ -68,6 +68,17 @@ eval/         cooperation/deception/efficiency/win-rate metrics + comms-graph an
 observability/cost accounting + JSONL tracing
 ```
 
+## Packaging & findings
+
+```bash
+make validate   # weaveflow validate weave_app.py  (compiled tick graph)
+make package    # weaveflow package  -> ass-sim.weaveflow.zip (reproducible bundle)
+```
+
+See [`docs/FINDINGS.md`](docs/FINDINGS.md) for the v1 emergent-behavior report (rule
+integrity, market→equilibrium convergence, coalition detection, and the memory-ablation
+scope).
+
 ## Development
 
 ```bash

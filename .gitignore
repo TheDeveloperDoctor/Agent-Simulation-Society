@@ -17,6 +17,7 @@ venv/
 
 # Packaged experiment bundles
 *.weave.zip
+*.weaveflow.zip
 
 # Secrets / local env
 .env
