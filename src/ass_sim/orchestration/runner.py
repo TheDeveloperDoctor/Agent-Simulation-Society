@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from weaveflow import LocalRunner
+
 from ..config import ExperimentConfig
 from .tick import TickGraph, build_tick
 
@@ -28,6 +30,7 @@ class TickRecord:
     summary: str
     public: dict[str, Any]
     illegal_attempts: list[str]
+    hops: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -53,13 +56,17 @@ async def run_simulation(
 ) -> SimulationResult:
     """Run *config* to termination or its tick cap and return the full record."""
     graph = build_tick(config, backend_override=backend_override)
+    runner = LocalRunner()
+    phases = list(graph.pipeline.agents)
     initial = graph.scenario.initial_state(config.agents, config.seed, config.scenario_params)
     ctx: TickContext = {"state": initial.model_dump(mode="json"), "inboxes": {}, "tick_index": 0}
     records: list[TickRecord] = []
     for index in range(config.max_ticks):
         ctx["tick_index"] = index
-        completed = (await graph.pipeline.run(ctx)).value
-        records.append(_record(index, completed))
+        # LocalRunner.simulate chains the phase bridges, instrumenting each as a hop (PRD §7.4).
+        trace = await runner.simulate(phases, ctx)
+        completed = trace.output.value
+        records.append(_record(index, completed, trace.hops))
         if completed["state"]["terminated"]:
             ctx = completed
             break
@@ -67,7 +74,7 @@ async def run_simulation(
     return _result(config, run_id, ctx["state"], records, graph)
 
 
-def _record(index: int, ctx: TickContext) -> TickRecord:
+def _record(index: int, ctx: TickContext, hops: Any) -> TickRecord:
     state = ctx["state"]
     return TickRecord(
         index=index,
@@ -78,6 +85,7 @@ def _record(index: int, ctx: TickContext) -> TickRecord:
         summary=ctx.get("summary", ""),
         public=state.get("public", {}),
         illegal_attempts=state.get("public", {}).get("illegal_attempts", []),
+        hops=[{"agent": hop.agent, "elapsed_ms": round(hop.elapsed_ms, 3)} for hop in hops],
     )
 
 
