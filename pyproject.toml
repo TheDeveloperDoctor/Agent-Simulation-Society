@@ -15,12 +15,12 @@ dependencies = [
     "pydantic>=2.6",
     "pydantic-settings>=2.2",
     "pyyaml>=6.0",
-    "numpy>=1.26",
-    "pandas>=2.1",
     "networkx>=3.2",
 ]
 
 [project.optional-dependencies]
+# Offline analysis notebooks (DataFrame/array crunching beyond the built-in metrics).
+analysis = ["numpy>=1.26", "pandas>=2.1"]
 # Extra LLM backends for heterogeneous societies (see PRD §15).
 openai = ["weaveflow[openai]>=2.1.1"]
 google = ["weaveflow[google]>=2.1.1"]
