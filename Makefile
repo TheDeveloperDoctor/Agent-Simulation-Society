@@ -1,14 +1,10 @@
 # Agent Simulation Society — single entry point for dev, sim, eval, packaging.
-# Usage: `make help`
+# Uses `uv` for all Python env/dependency management. Usage: `make help`
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
-PYTHON ?= python3
-VENV   ?= .venv
-BIN    := $(VENV)/bin
-PY     := $(BIN)/python
-PIP    := $(BIN)/pip
-
+UV     ?= uv
+RUN    := $(UV) run
 CONFIG ?= configs/negotiation_4.yaml
 
 .PHONY: help
@@ -16,67 +12,62 @@ help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
-$(VENV): ## Create the virtualenv
-	$(PYTHON) -m venv $(VENV)
-
 .PHONY: install
-install: $(VENV) ## Install the package + dev tooling (editable)
-	$(PIP) install --upgrade pip
-	$(PIP) install -e ".[dev]"
+install: ## Sync the venv with the package + dev tooling (uv)
+	$(UV) sync --extra dev
 
 .PHONY: install-all
-install-all: $(VENV) ## Install with every LLM backend extra
-	$(PIP) install --upgrade pip
-	$(PIP) install -e ".[dev,all]"
+install-all: ## Sync with every LLM backend + analysis extra
+	$(UV) sync --extra dev --extra all --extra analysis
 
 .PHONY: run
 run: ## Run a simulation: make run CONFIG=configs/werewolf_7.yaml
-	$(PY) -m ass_sim run $(CONFIG)
+	$(RUN) python -m ass_sim run $(CONFIG)
 
 .PHONY: dry-run
 dry-run: ## Run fully offline with the deterministic policy backend (no API keys)
-	$(PY) -m ass_sim run $(CONFIG) --backend policy
+	$(RUN) python -m ass_sim run $(CONFIG) --backend policy
 
 .PHONY: estimate
 estimate: ## Pre-flight token/cost estimate for a config
-	$(PY) -m ass_sim estimate $(CONFIG)
+	$(RUN) python -m ass_sim estimate $(CONFIG)
 
 .PHONY: sweep
-sweep: ## Run a config across multiple seeds: make sweep CONFIG=... SEEDS="1 2 3"
-	@for s in $${SEEDS:-1 2 3}; do $(PY) -m ass_sim run $(CONFIG) --seed $$s; done
+sweep: ## Run a config across seeds: make sweep CONFIG=... SEEDS="1 2 3"
+	@for s in $${SEEDS:-1 2 3}; do $(RUN) python -m ass_sim run $(CONFIG) --seed $$s; done
 
 .PHONY: lint
 lint: ## ruff lint + format check
-	$(BIN)/ruff check src tests
-	$(BIN)/ruff format --check src tests
+	$(RUN) ruff check src tests
+	$(RUN) ruff format --check src tests
 
 .PHONY: fmt
 fmt: ## Auto-format with ruff
-	$(BIN)/ruff format src tests
-	$(BIN)/ruff check --fix src tests
+	$(RUN) ruff format src tests
+	$(RUN) ruff check --fix src tests
 
 .PHONY: type
 type: ## mypy strict type-check
-	$(BIN)/mypy
+	$(RUN) mypy
 
 .PHONY: test
 test: ## Run the test suite
-	$(BIN)/pytest -q
+	$(RUN) pytest -q
 
 .PHONY: ci
 ci: no-langchain lint type test ## Full CI gate
 
 .PHONY: no-langchain
 no-langchain: ## Fail if any langchain/langgraph import exists (PRD §5)
-	$(PY) ci/no_langchain_check.py
+	$(RUN) python ci/no_langchain_check.py
 
 .PHONY: validate
 validate: ## weaveflow validate the agents module
-	$(BIN)/weaveflow validate ass_sim.orchestration.tick || true
+	$(RUN) weaveflow validate ass_sim.orchestration.tick || true
 
 .PHONY: package
 package: ## Build a reproducible .weave.zip experiment bundle
-	$(BIN)/weaveflow package ass_sim.orchestration.tick -o ass-sim.weave.zip || true
+	$(RUN) weaveflow package ass_sim.orchestration.tick -o ass-sim.weave.zip || true
 
 .PHONY: clean
 clean: ## Remove caches and build artifacts

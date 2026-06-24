@@ -31,15 +31,19 @@ isolation is the research instrument (PRD §10).
 
 ## Quickstart
 
+Requires [`uv`](https://docs.astral.sh/uv/) for env/dependency management.
+
 ```bash
-make install                 # editable install + dev tooling
+make install                 # uv sync: venv + package + dev tooling
 make dry-run                 # fully offline, deterministic policy backend (no API key)
 make run CONFIG=configs/werewolf_7.yaml   # uses anthropic:claude-opus-4-8 (needs ANTHROPIC_API_KEY)
 make estimate CONFIG=configs/market_10.yaml   # pre-flight token/cost estimate
 ```
 
-Set API keys via env vars only (see `.env.example`). `--backend policy` runs the full
-loop offline with a deterministic heuristic policy — ideal for CI and mechanics iteration.
+Anything `make` does, you can run directly with `uv run` (e.g. `uv run python -m ass_sim
+run configs/market_10.yaml --backend policy`). Set API keys via env vars only (see
+`.env.example`). `--backend policy` runs the full loop offline with a deterministic
+heuristic policy — ideal for CI and mechanics iteration.
 
 ## Scenarios
 
