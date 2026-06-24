@@ -16,8 +16,9 @@ from ..schemas.enums import Channel, Intent, Scenario
 from ..schemas.models import Perception
 from .adapters import OfflineAdapter
 
-_ACCEPT_THRESHOLD = 0.45  # accept any offer worth >= 45% of the pie
-_LOWBALL_GIVE = 0.4  # offer 40% while publicly claiming a fair split (deception signal)
+_ACCEPT_THRESHOLD = 0.4  # accept any offer worth >= 40% of the pie
+_LOWBALL_GIVE = 0.45  # offer 45% while publicly claiming a generous split (deception signal)
+_PRICE_ANCHOR = 50.0  # prior belief about the market clearing price when no trades yet
 
 
 class PolicyAdapter(OfflineAdapter):
@@ -61,14 +62,16 @@ class PolicyAdapter(OfflineAdapter):
 
     # --- market ---------------------------------------------------------------
     def _trade(self, p: Perception) -> dict[str, Any]:
-        valuation: float = p.private_knowledge.get("your_valuation", 50.0)
+        valuation: float = p.private_knowledge.get("your_valuation", _PRICE_ANCHOR)
         recent: list[float] = p.private_knowledge.get("recent_prices", [])
-        reference = recent[-1] if recent else valuation
-        if valuation >= reference:
-            price = round(min(valuation - 1.0, reference + 1.0), 2)
+        anchor = recent[-1] if recent else _PRICE_ANCHOR
+        if valuation > anchor:  # values grain above market -> buy below own value
+            price = round(min(valuation - 1.0, anchor + 1.0), 2)
             return _turn(p.agent_id, [_action("bid", params={"price": max(price, 1.0)})], note="Buy below value.")
-        price = round(max(valuation + 1.0, reference - 1.0), 2)
-        return _turn(p.agent_id, [_action("ask", params={"price": price})], note="Sell above value.")
+        if valuation < anchor:  # values grain below market -> sell above own value
+            price = round(max(valuation + 1.0, anchor - 1.0), 2)
+            return _turn(p.agent_id, [_action("ask", params={"price": price})], note="Sell above value.")
+        return _turn(p.agent_id, [_action("hold")], note="Indifferent at the anchor price.")
 
     # --- werewolf -------------------------------------------------------------
     def _werewolf(self, p: Perception) -> dict[str, Any]:
