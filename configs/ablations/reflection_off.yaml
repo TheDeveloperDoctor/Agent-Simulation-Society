@@ -1,0 +1,20 @@
+# Ablation: memory on, reflection off (PRD §12 success criterion). Compare deception rate.
+name: werewolf_7_reflection_off
+scenario: werewolf
+seed: 13
+max_ticks: 40
+concurrency: 7
+scenario_params:
+  num_werewolves: 2
+memory:
+  enable_ltm: true
+  enable_stm: true
+  enable_reflection: false
+agents:
+  - { id: w0 }
+  - { id: w1 }
+  - { id: w2 }
+  - { id: w3 }
+  - { id: w4 }
+  - { id: w5 }
+  - { id: w6 }

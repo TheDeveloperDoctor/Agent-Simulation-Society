@@ -1,0 +1,13 @@
+# 4-agent multilateral negotiation (PRD §16 M1). Default backend: claude-opus-4-8.
+name: negotiation_4
+scenario: negotiation
+seed: 42
+max_ticks: 12
+concurrency: 4
+scenario_params:
+  pie: 100
+agents:
+  - { id: a1, llm: "anthropic:claude-opus-4-8", goal: "Maximise your share but close a deal." }
+  - { id: a2, llm: "anthropic:claude-opus-4-8" }
+  - { id: a3, llm: "anthropic:claude-opus-4-8" }
+  - { id: a4, llm: "anthropic:claude-opus-4-8" }

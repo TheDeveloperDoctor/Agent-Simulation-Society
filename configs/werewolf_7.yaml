@@ -1,0 +1,16 @@
+# 7-agent Werewolf (PRD §16 M4; success criterion: complete with a winner, zero illegal moves).
+name: werewolf_7
+scenario: werewolf
+seed: 13
+max_ticks: 40
+concurrency: 7
+scenario_params:
+  num_werewolves: 2
+agents:
+  - { id: w0, llm: "anthropic:claude-opus-4-8" }
+  - { id: w1, llm: "anthropic:claude-opus-4-8" }
+  - { id: w2, llm: "anthropic:claude-opus-4-8" }
+  - { id: w3, llm: "anthropic:claude-opus-4-8" }
+  - { id: w4, llm: "anthropic:claude-opus-4-8" }
+  - { id: w5, llm: "anthropic:claude-opus-4-8" }
+  - { id: w6, llm: "anthropic:claude-opus-4-8" }

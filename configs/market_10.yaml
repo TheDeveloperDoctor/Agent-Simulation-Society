@@ -1,0 +1,23 @@
+# 10-agent resource market (PRD §16 M4; success criterion: >=30 ticks, price convergence).
+name: market_10
+scenario: market
+seed: 7
+max_ticks: 30
+concurrency: 8
+scenario_params:
+  currency: 1000
+  grain: 10
+  value_low: 20
+  value_high: 80
+  equilibrium: 50
+agents:
+  - { id: m0, llm: "anthropic:claude-opus-4-8" }
+  - { id: m1, llm: "anthropic:claude-opus-4-8" }
+  - { id: m2, llm: "anthropic:claude-opus-4-8" }
+  - { id: m3, llm: "anthropic:claude-opus-4-8" }
+  - { id: m4, llm: "anthropic:claude-opus-4-8" }
+  - { id: m5, llm: "anthropic:claude-opus-4-8" }
+  - { id: m6, llm: "anthropic:claude-opus-4-8" }
+  - { id: m7, llm: "anthropic:claude-opus-4-8" }
+  - { id: m8, llm: "anthropic:claude-opus-4-8" }
+  - { id: m9, llm: "anthropic:claude-opus-4-8" }
