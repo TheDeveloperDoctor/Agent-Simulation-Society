@@ -73,7 +73,7 @@ class WerewolfScenario(BaseScenario):
             world_summary=summary,
             legal_actions=self.legal_actions(state, agent_id),
             inbox=inbox,
-            private_knowledge={"fellow_werewolves": agent.fellow_werewolves},
+            private_knowledge={"fellow_werewolves": agent.fellow_werewolves, "alive": alive},
         )
 
     def apply(

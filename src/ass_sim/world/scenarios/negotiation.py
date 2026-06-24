@@ -65,7 +65,11 @@ class NegotiationScenario(BaseScenario):
             world_summary=summary,
             legal_actions=self.legal_actions(state, agent_id),
             inbox=inbox,
-            private_knowledge={"offers_to_me": incoming},
+            private_knowledge={
+                "offers_to_me": incoming,
+                "pie": pie,
+                "others": [aid for aid in state.agents if aid != agent_id],
+            },
         )
 
     def apply(
