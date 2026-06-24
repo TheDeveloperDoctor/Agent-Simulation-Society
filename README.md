@@ -16,18 +16,91 @@ See [`PRD.md`](./PRD.md) for the full product spec.
 | Per-agent episodic + working memory | `LongTermMemory` (vector) + `ShortTermMemory` |
 | Agent-to-agent protocol | `ConnectionProtocol` + `Router` + transforms |
 | Game-rule enforcement | `Guardrails` (pre / post / on_error) |
-| Heterogeneous backends | provider strings (`anthropic:…`, `openai:…`, …) |
+| Heterogeneous backends | provider strings (`deepseek:…` default, `anthropic:…`, `openai:…`, …) |
 | Instrumented runs | `LocalRunner().simulate(...) → trace.hops` |
 
-## Architecture (one tick)
+The default backend is **`deepseek:deepseek-chat`** (set `DEEPSEEK_API_KEY`); any agent can
+override its `llm`, and `--backend policy` runs the whole society offline for free.
 
-```
-perceive → decide [Parallel(citizens)] → route → world → referee → remember → observe
+## Architecture
+
+The orchestrator holds the single authoritative `WorldState`. Agents only emit *intents*;
+the referee is the source of truth. Memory is **private per agent** — that isolation is the
+research instrument (PRD §10).
+
+```mermaid
+flowchart TB
+    subgraph ORCH["Simulation Orchestrator — authoritative WorldState"]
+        TICK["Tick Pipeline (weaveflow Pipeline)"]
+    end
+
+    subgraph POP["Citizen Population — weaveflow Parallel"]
+        direction LR
+        C1["citizen_a1<br/>recall→reflect→deliberate→format"]
+        C2["citizen_a2"]
+        CN["citizen_aN"]
+    end
+
+    subgraph MEM["Per-agent Memory — private &amp; isolated"]
+        direction LR
+        LTM["LongTermMemory<br/>vector / episodic"]
+        STM["ShortTermMemory<br/>working buffer"]
+    end
+
+    subgraph WORLD["Deterministic World"]
+        direction LR
+        REF["Referee<br/>legality + winner"]
+        ENG["Engine<br/>(state, turns) → state"]
+        SCN["Scenarios<br/>market · negotiation · werewolf"]
+    end
+
+    PROTO["Message Bus<br/>ConnectionProtocol + Router<br/>public / secret channels"]
+    LLM["LLM backends<br/>deepseek (default) · anthropic · … · policy (offline)"]
+    OBS["Observer &amp; Eval<br/>metrics · comms graph · cost · trace.jsonl"]
+
+    TICK -->|"perceptions (info-walled)"| POP
+    POP -->|"AgentTurn"| TICK
+    POP <-->|"recall / remember"| MEM
+    POP -.->|"deliberate"| LLM
+    POP -->|"messages"| PROTO
+    PROTO -->|"inboxes (next tick)"| TICK
+    TICK -->|"legal turns"| WORLD
+    REF --- ENG
+    ENG --- SCN
+    WORLD -->|"next state + outcomes"| TICK
+    TICK -->|"tick record"| OBS
 ```
 
-The orchestrator holds the single authoritative `WorldState`. Agents only emit
-*intents*; the referee is the source of truth. Memory is **private per agent** — that
-isolation is the research instrument (PRD §10).
+### One tick
+
+`decide` fans out over the population with `Parallel`; every phase is a `from_callable`
+bridge instrumented as a hop (`LocalRunner.simulate`). Messages routed this tick land in
+each recipient's inbox **next** tick.
+
+```mermaid
+flowchart LR
+    P["perceive<br/>world → private views"]
+    D["decide<br/>Parallel(citizens)"]
+    R["route<br/>deliver msgs + graph"]
+    W["world<br/>engine transition"]
+    F["referee<br/>strip illegal · declare winner"]
+    M["remember<br/>write episodic memory"]
+    O["observe<br/>summary + metrics"]
+    P --> D --> R --> W --> F --> M --> O
+    O -.->|"WorldState + inboxes"| P
+```
+
+### Citizen cognition
+
+```mermaid
+flowchart LR
+    IN["Perception<br/>world + inbox + goal"] --> RC["recall<br/>LTM search:<br/>sim × salience × recency"]
+    RC --> RF["reflect (gated)<br/>synthesize beliefs → LTM"]
+    RF --> DL["deliberate<br/>LLM or policy"]
+    DL --> FM["format<br/>validated AgentTurn"]
+    FM --> STM["working memory<br/>private note"]
+    DL -.->|"parse fail → no-op"| FM
+```
 
 ## Quickstart
 
