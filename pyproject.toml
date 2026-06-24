@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ass-sim"
+version = "0.1.0"
+description = "Agent Simulation Society — a weaveflow multi-agent emergent-behavior research platform"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Haris Ahmed", email = "harisahmed510.00@gmail.com" }]
+dependencies = [
+    "weaveflow[anthropic]>=2.1.1",
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "networkx>=3.2",
+]
+
+[project.optional-dependencies]
+# Extra LLM backends for heterogeneous societies (see PRD §15).
+openai = ["weaveflow[openai]>=2.1.1"]
+google = ["weaveflow[google]>=2.1.1"]
+ollama = ["weaveflow[ollama]>=2.1.1"]
+deepseek = ["weaveflow[deepseek]>=2.1.1"]
+all = ["weaveflow[all]>=2.1.1"]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "types-pyyaml>=6.0",
+]
+
+[project.scripts]
+ass-sim = "ass_sim.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ass_sim = ["py.typed"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "RUF"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+mypy_path = "src"
+packages = ["ass_sim"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# weaveflow ships partial type info; treat as untyped at the boundary only.
+module = ["weaveflow.*", "networkx.*", "pandas.*"]
+ignore_missing_imports = true

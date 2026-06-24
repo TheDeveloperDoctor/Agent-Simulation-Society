@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Run artifacts (traces, metrics, cost reports) — reproducible, not source.
+/runs/*
+!/runs/.gitkeep
+
+# Packaged experiment bundles
+*.weave.zip
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store

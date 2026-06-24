@@ -1,0 +1,10 @@
+# weaveflow project config (PRD §18). Used by `weaveflow validate/package`.
+name: agent-simulation-society
+version: 0.1.0
+description: Multi-agent emergent-behavior research platform built on weaveflow.
+entrypoint: ass_sim.orchestration.tick
+default_llm: anthropic:claude-opus-4-8
+runtime:
+  python: ">=3.10"
+agents:
+  - module: ass_sim.orchestration.tick
