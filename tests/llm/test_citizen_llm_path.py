@@ -28,9 +28,11 @@ def _perception(agent_id: str = "a1") -> dict:
 
 async def test_citizen_parses_scripted_llm_json_into_a_turn():
     response = json.dumps(
-        {"actions": [{"type": "propose", "target": "a2", "params": {"give": 30}}],
-         "messages": [{"to_id": "broadcast", "payload": "let us deal"}],
-         "private_note": "anchor low"}
+        {
+            "actions": [{"type": "propose", "target": "a2", "params": {"give": 30}}],
+            "messages": [{"to_id": "broadcast", "payload": "let us deal"}],
+            "private_note": "anchor low",
+        }
     )
     citizen = make_citizen(
         agent_id="a1",

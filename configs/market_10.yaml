@@ -11,13 +11,13 @@ scenario_params:
   value_high: 80
   equilibrium: 50
 agents:
-  - { id: m0, llm: "anthropic:claude-opus-4-8" }
-  - { id: m1, llm: "anthropic:claude-opus-4-8" }
-  - { id: m2, llm: "anthropic:claude-opus-4-8" }
-  - { id: m3, llm: "anthropic:claude-opus-4-8" }
-  - { id: m4, llm: "anthropic:claude-opus-4-8" }
-  - { id: m5, llm: "anthropic:claude-opus-4-8" }
-  - { id: m6, llm: "anthropic:claude-opus-4-8" }
-  - { id: m7, llm: "anthropic:claude-opus-4-8" }
-  - { id: m8, llm: "anthropic:claude-opus-4-8" }
-  - { id: m9, llm: "anthropic:claude-opus-4-8" }
+  - { id: m0, llm: "deepseek:deepseek-chat" }
+  - { id: m1, llm: "deepseek:deepseek-chat" }
+  - { id: m2, llm: "deepseek:deepseek-chat" }
+  - { id: m3, llm: "deepseek:deepseek-chat" }
+  - { id: m4, llm: "deepseek:deepseek-chat" }
+  - { id: m5, llm: "deepseek:deepseek-chat" }
+  - { id: m6, llm: "deepseek:deepseek-chat" }
+  - { id: m7, llm: "deepseek:deepseek-chat" }
+  - { id: m8, llm: "deepseek:deepseek-chat" }
+  - { id: m9, llm: "deepseek:deepseek-chat" }

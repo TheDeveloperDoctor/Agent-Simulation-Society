@@ -36,7 +36,7 @@ Requires [`uv`](https://docs.astral.sh/uv/) for env/dependency management.
 ```bash
 make install                 # uv sync: venv + package + dev tooling
 make dry-run                 # fully offline, deterministic policy backend (no API key)
-make run CONFIG=configs/werewolf_7.yaml   # uses anthropic:claude-opus-4-8 (needs ANTHROPIC_API_KEY)
+make run CONFIG=configs/werewolf_7.yaml   # uses deepseek:deepseek-chat (needs DEEPSEEK_API_KEY)
 make estimate CONFIG=configs/market_10.yaml   # pre-flight token/cost estimate
 ```
 

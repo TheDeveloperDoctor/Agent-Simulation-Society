@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 # --- LLM defaults --------------------------------------------------------------
-DEFAULT_MODEL: Final[str] = "anthropic:claude-opus-4-8"
+DEFAULT_MODEL: Final[str] = "deepseek:deepseek-chat"
 DEFAULT_TEMPERATURE: Final[float] = 0.7
 LLM_TIMEOUT_SECONDS: Final[float] = 60.0
 LLM_MAX_RETRIES: Final[int] = 2

@@ -7,10 +7,10 @@ concurrency: 7
 scenario_params:
   num_werewolves: 2
 agents:
-  - { id: w0, llm: "anthropic:claude-opus-4-8" }
-  - { id: w1, llm: "anthropic:claude-opus-4-8" }
-  - { id: w2, llm: "anthropic:claude-opus-4-8" }
-  - { id: w3, llm: "anthropic:claude-opus-4-8" }
-  - { id: w4, llm: "anthropic:claude-opus-4-8" }
-  - { id: w5, llm: "anthropic:claude-opus-4-8" }
-  - { id: w6, llm: "anthropic:claude-opus-4-8" }
+  - { id: w0, llm: "deepseek:deepseek-chat" }
+  - { id: w1, llm: "deepseek:deepseek-chat" }
+  - { id: w2, llm: "deepseek:deepseek-chat" }
+  - { id: w3, llm: "deepseek:deepseek-chat" }
+  - { id: w4, llm: "deepseek:deepseek-chat" }
+  - { id: w5, llm: "deepseek:deepseek-chat" }
+  - { id: w6, llm: "deepseek:deepseek-chat" }

@@ -20,6 +20,21 @@ from ..schemas.enums import Scenario
 
 POLICY_BACKEND = "policy"
 
+# Provider prefix -> the env var that holds its API key. Keyless providers are omitted.
+_PROVIDER_ENV_VARS: dict[str, str] = {
+    "anthropic": "ANTHROPIC_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "deepseek": "DEEPSEEK_API_KEY",
+    "google": "GOOGLE_API_KEY",
+    "mistral": "MISTRAL_API_KEY",
+}
+
+
+def required_env_var(backend: str) -> str | None:
+    """Return the env var a backend needs, or None for keyless backends (policy/ollama)."""
+    provider = backend.split(":", 1)[0]
+    return _PROVIDER_ENV_VARS.get(provider)
+
 
 class OfflineAdapter(LLMAdapter):
     """Base for adapters that never call a provider (bypasses provider init)."""

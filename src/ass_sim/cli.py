@@ -17,6 +17,7 @@ from weaveflow import Logger
 
 from .config import ExperimentConfig, load_config
 from .eval.collector import collect
+from .llm.adapters import required_env_var
 from .observability.cost import estimate_cost, within_budget
 from .observability.tracing import write_trace
 from .orchestration.runner import SimulationResult, run_simulation
@@ -85,8 +86,25 @@ def _estimate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _warn_missing_keys(config: ExperimentConfig, backend_override: str | None) -> None:
+    """Warn (not abort) if a selected LLM backend needs an API key that is unset."""
+    backends = {backend_override} if backend_override else {spec.llm for spec in config.agents}
+    missing = {
+        var
+        for backend in backends
+        if backend and (var := required_env_var(backend)) and not os.getenv(var)
+    }
+    for var in sorted(missing):
+        print(
+            f"WARNING: {var} is not set; agents on that backend will degrade to no-op turns. "
+            "Set the key or use --backend policy for an offline run.",
+            file=sys.stderr,
+        )
+
+
 def _run(args: argparse.Namespace) -> int:
     config = _load(args)
+    _warn_missing_keys(config, args.backend)
     estimate = estimate_cost(config, backend_override=args.backend)
     if not within_budget(estimate, args.budget):
         print(

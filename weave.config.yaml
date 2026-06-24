@@ -3,7 +3,7 @@ name: agent-simulation-society
 version: 0.1.0
 description: Multi-agent emergent-behavior research platform built on weaveflow.
 entrypoint: ass_sim.orchestration.tick
-default_llm: anthropic:claude-opus-4-8
+default_llm: deepseek:deepseek-chat
 runtime:
   python: ">=3.10"
 agents:

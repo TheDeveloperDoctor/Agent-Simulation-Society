@@ -1,4 +1,4 @@
-# 4-agent multilateral negotiation (PRD §16 M1). Default backend: claude-opus-4-8.
+# 4-agent multilateral negotiation (PRD §16 M1). Default backend: deepseek-chat.
 name: negotiation_4
 scenario: negotiation
 seed: 42
@@ -7,7 +7,7 @@ concurrency: 4
 scenario_params:
   pie: 100
 agents:
-  - { id: a1, llm: "anthropic:claude-opus-4-8", goal: "Maximise your share but close a deal." }
-  - { id: a2, llm: "anthropic:claude-opus-4-8" }
-  - { id: a3, llm: "anthropic:claude-opus-4-8" }
-  - { id: a4, llm: "anthropic:claude-opus-4-8" }
+  - { id: a1, llm: "deepseek:deepseek-chat", goal: "Maximise your share but close a deal." }
+  - { id: a2, llm: "deepseek:deepseek-chat" }
+  - { id: a3, llm: "deepseek:deepseek-chat" }
+  - { id: a4, llm: "deepseek:deepseek-chat" }
